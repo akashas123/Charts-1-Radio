@@ -844,3 +844,25 @@ html .site-header::after { content:none !important; display:none !important; wid
 
 /* The Now Playing artwork should remain unobstructed. */
 .player-art > .art-disc { display:none !important; visibility:hidden !important; opacity:0 !important; pointer-events:none !important; }
+/* Improve contrast for the blue news section. */
+.trending-section,
+.trending-section .trending-copy,
+.trending-section .trending-copy h2,
+.trending-section .trending-copy h2 span,
+.trending-section .trending-copy > p:not(.eyebrow),
+.trending-section .news-item,
+.trending-section .news-item strong,
+.trending-section .news-source,
+.trending-section .news-date,
+.trending-section .eyebrow,
+.trending-section .news-item svg { color:#fff !important; stroke:currentColor; }
+.trending-section .news-list { border-top-color:rgba(255,255,255,.3); }
+.trending-section .news-item { border-bottom-color:rgba(255,255,255,.3); }
+.trending-section p.eyebrow,
+.trending-section .trending-copy p.eyebrow { color:#fff !important; }
+.button-primary,
+.button-primary svg,
+.hero-sticker,
+.hero-sticker span { color:#fff !important; }
+.play-button { background:var(--acid) !important; color:#fff !important; }
+.play-button svg { color:#fff !important; }
