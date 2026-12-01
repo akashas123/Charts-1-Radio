@@ -8,7 +8,8 @@ export async function onRequest({ params, request }) {
       Accept: request.headers.get('Accept') || '*/*',
       'User-Agent': 'Mozilla/5.0',
       'X-Forwarded-Proto': 'http',
-      'X-Forwarded-Host': '68.233.117.57',
+      'Host': 'radio.thaalam24x7.in',
+      'X-Forwarded-Host': 'radio.thaalam24x7.in',
     },
   });
   const headers = new Headers(response.headers);
