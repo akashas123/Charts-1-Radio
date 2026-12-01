@@ -15,7 +15,8 @@ const fallbackTracks = [
 
 const fallbackCover = 'https://images.unsplash.com/photo-1516280440614-37939bbacd81?auto=format&fit=crop&w=800&q=85';
 
-const BrandMark = () => <span className="brand-mark" aria-hidden="true"><span className="brand-bars"><i className="bar-short" /><i className="bar-medium" /><i className="bar-tall" /><i className="bar-medium" /><i className="bar-short" /></span></span>;
+const BrandMark = () => <span className="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><path d="M27 7.5A13.5 13.5 0 1 0 27 24.5" /><path d="M24 11A9 9 0 1 0 24 21" /><path d="M20.5 13.8A4.8 4.8 0 1 0 20.5 18.2" /></svg></span>;
+const Brand = () => <span className="brand"><BrandMark /><span className="brand-name"><span>Charts</span> <b>1</b></span></span>;
 const DiscLogo = () => <span className="disc-logo-bars" aria-hidden="true"><i className="bar-short" /><i className="bar-medium" /><i className="bar-tall" /><i className="bar-medium" /><i className="bar-short" /></span>;
 
 const formatScheduleTime = (value, endValue) => {
@@ -500,7 +501,7 @@ function App() {
       <section className="shows-section" id="shows"><div className="shows-copy"><p className="eyebrow">Broadcast schedule</p><h2>What's on<br /><span>Thaalam</span></h2><p>Shows curated by our experts</p><a className="button button-light" href="#shows" onClick={(event) => navigateToSection(event, '#shows')}>See the schedule <ArrowUpRight size={16} /></a></div><div className="show-list">{schedule.slice(0, 3).map((show, index) => { const Icon = show.state === 'NOW' ? Radio : show.state === 'LATER' ? FastForward : SkipForward; return <div className={`show-row${show.featured || show.state === 'NOW' ? ' featured is-now' : ''}`} data-reveal="side" style={{ '--delay': `${index * 120}ms` }} key={`${show.state || index}-${index}-${show.start}-${show.name}`}><span><small>{show.state || ['NOW', 'NEXT', 'LATER'][index]}</small><time>{show.start}</time></span><div><h3>{show.name}</h3></div><Icon size={20} /></div>; })}</div></section>
       <section className="trending-section" id="news"><div className="trending-copy"><p className="eyebrow">Pop music, right now</p><h2>What’s<br /><span>moving</span></h2><p>The latest stories, releases, and moments shaping pop culture beyond the playlist.</p></div><div className="news-list">{popNews.length ? popNews.map((story, index) => <a className="news-item" data-reveal="rise" href={story.link} target="_blank" rel="noreferrer" key={`${story.title}-${index}`}><span className="news-source">{story.author || story.source}</span><strong>{story.title}</strong><small className="news-date">{formatNewsDate(story.date)}</small><ArrowUpRight size={16} /></a>) : <div className="news-empty"><Disc3 size={24} /><span>Loading…</span></div>}</div></section>
     </main>
-    <footer className="site-footer"><a className="brand" href="#top"><BrandMark /><span>THAALAM 24x7</span></a><a className="footer-player-link" href="https://thaalam-web-app.pages.dev/">Web Player <ArrowUpRight size={14} aria-hidden="true" /></a><span>© 2026 Thaalam 24x7</span></footer>
+    <footer className="site-footer"><a className="brand" href="#top"><BrandMark /><span>THAALAM 24x7</span></a><a className="footer-player-link" href="http://tun.in/sfQcw">Tune in <ArrowUpRight size={14} aria-hidden="true" /></a><span>© 2026 Charts 1 Radio</span></footer>
   </>;
 }
 
