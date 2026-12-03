@@ -855,11 +855,11 @@ html .site-header::after { content:none !important; display:none !important; wid
 .trending-section .news-source,
 .trending-section .news-date,
 .trending-section .eyebrow,
-.trending-section .news-item svg { color:#fff !important; stroke:currentColor; }
+.trending-section .news-item svg { color:#dbe7ff !important; stroke:currentColor; }
 .trending-section .news-list { border-top-color:rgba(255,255,255,.3); }
 .trending-section .news-item { border-bottom-color:rgba(255,255,255,.3); }
 .trending-section p.eyebrow,
-.trending-section .trending-copy p.eyebrow { color:#fff !important; }
+.trending-section .trending-copy p.eyebrow { color:#dbe7ff !important; }
 .button-primary,
 .button-primary svg,
 .hero-sticker,
