@@ -866,3 +866,4 @@ html .site-header::after { content:none !important; display:none !important; wid
 .hero-sticker span { color:#fff !important; }
 .play-button { background:var(--acid) !important; color:#fff !important; }
 .play-button svg { color:#fff !important; }
+.show-row > span small { color:var(--acid) !important; text-shadow:0 0 3px rgba(7,91,255,.6), 0 0 7px rgba(7,91,255,.2); }
