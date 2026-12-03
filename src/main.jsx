@@ -4,8 +4,9 @@ import Hls from 'hls.js';
 import { ArrowUpRight, Disc3, FastForward, Pause, Play, Radio, SkipForward, Volume2 } from 'lucide-react';
 import './styles.css';
 
-const streamUrl = '/hls/thaalam_24x7/live.m3u8';
-const apiBase = '/api/radio';
+const streamUrl = 'https://68.233.117.57/listen/charts1radio/live';
+const scheduleUrl = 'https://68.233.117.57/api/station/charts1radio/schedule';
+const nowPlayingUrl = 'https://68.233.117.57/api/nowplaying/charts1radio';
 const fallbackTracks = [
   { rank: '01', title: 'End of Beginning', artist: 'Djo', cover: 'https://images.unsplash.com/photo-1516280440614-37939bbacd81?auto=format&fit=crop&w=800&q=85' },
   { rank: '02', title: 'Beautiful Things', artist: 'Benson Boone', cover: 'https://images.unsplash.com/photo-1516280440614-37939bbacd81?auto=format&fit=crop&w=800&q=85' },
@@ -133,7 +134,7 @@ function App() {
       if (audio.paused) audio.play().catch(() => {});
     };
     audio.addEventListener('canplay', handleCanPlay);
-    if (Hls.isSupported()) {
+    if (streamUrl.includes('.m3u8') && Hls.isSupported()) {
       hls = new Hls({
         enableWorker: true,
         lowLatencyMode: false,
@@ -170,7 +171,10 @@ function App() {
           setPlaying(false);
         }
       });
-    } else if (audio.canPlayType('application/vnd.apple.mpegurl')) {
+    } else if (streamUrl.includes('.m3u8') && audio.canPlayType('application/vnd.apple.mpegurl')) {
+      audio.src = streamUrl;
+      audio.load();
+    } else {
       audio.src = streamUrl;
       audio.load();
     }
@@ -210,7 +214,7 @@ function App() {
   useEffect(() => {
     const loadSchedule = async () => {
       try {
-        const response = await fetch(`${apiBase}/station/thaalam_24x7/schedule`, { cache: 'no-store' });
+        const response = await fetch(scheduleUrl, { cache: 'no-store' });
         if (!response.ok) throw new Error(`Schedule request failed: ${response.status}`);
         const payload = await response.json();
         const items = Array.isArray(payload) ? payload : payload?.data || payload?.schedule;
@@ -244,6 +248,10 @@ function App() {
           const chartKey = entry.target.dataset.chartKey;
           if (chartKey) setRevealedChartKeys((current) => current.has(chartKey) ? current : new Set(current).add(chartKey));
         }
+        return;
+      }
+      if (entry.target.dataset.revealOnce === 'true' || entry.target.closest('#listen, #shows, #news')) {
+        if (entry.isIntersecting) entry.target.classList.add('is-visible');
         return;
       }
       if (entry.isIntersecting) {
@@ -342,7 +350,7 @@ function App() {
       }));
       // Load live metadata independently so it is not held up by the chart request.
       try {
-        const response = await fetch(`${apiBase}/nowplaying/6`, { cache: 'no-store' });
+        const response = await fetch(nowPlayingUrl, { cache: 'no-store' });
         const payload = await response.json(); const station = Array.isArray(payload) ? payload[0] : payload;
         const song = station?.now_playing?.song || station?.playing_next?.song;
         const artwork = song?.art || song?.album_art || song?.artwork || station?.now_playing?.song?.art || fallbackCover;
@@ -388,7 +396,7 @@ function App() {
     let cancelled = false;
     const loadLiveTrack = async () => {
       try {
-        const response = await fetch(`${apiBase}/nowplaying/6`, { cache: 'no-store' });
+        const response = await fetch(nowPlayingUrl, { cache: 'no-store' });
         const payload = await response.json();
         const station = Array.isArray(payload) ? payload[0] : payload;
         const song = station?.now_playing?.song;
@@ -463,6 +471,7 @@ function App() {
     const section = document.querySelector(selector);
     if (!section) return;
     section.querySelectorAll('[data-reveal]').forEach((element) => {
+      if (element.closest('#listen, #shows, #news')) return;
       element.classList.remove('is-visible');
       void element.offsetWidth;
       element.classList.add('is-visible');
@@ -496,7 +505,7 @@ function App() {
     <header className="site-header"><a className="brand" href="#top"><BrandMark /><span>THAALAM 24x7</span></a><nav><a href="#listen" onClick={(event) => navigateToSection(event, '#listen')}>Listen</a><a href="#charts" onClick={(event) => navigateToSection(event, '#charts')}>Charts</a><a href="#shows" onClick={(event) => navigateToSection(event, '#shows')}>Shows</a><a href="#news" onClick={(event) => navigateToSection(event, '#news')}>News</a></nav><button className="header-play" onClick={toggleAudio}>{audioLoading ? <span className="audio-spinner" aria-label="Loading" /> : playing ? <Pause size={15} fill="currentColor" /> : <Play size={15} fill="currentColor" />}<span className="header-play-label">{playing ? 'Pause live' : 'Play live'}</span></button></header>
     <main id="main">
       <section className="hero" id="top"><div className="hero-copy"><p className={`eyebrow hero-live-label${heroLabel.mode === 'initial' ? ' has-show' : ''}${heroLabel.mode === 'change' ? ' program-change' : ''}`}><span className="live-dot" /><span key={`${heroLabel.mode}-${heroLabel.previous || ''}-${heroLabel.current || ''}`} className="hero-live-words">{heroLabel.mode === 'change' ? <><span className="hero-show-out">{heroLabel.previous}</span><span className="hero-show-in">{heroLabel.current}</span></> : heroLabel.mode === 'initial' ? <><span className="hero-live-default">Live Worldwide</span><span className="hero-current-show">{heroLabel.current}</span></> : <span className="hero-current-show">{heroLabel.current || 'Live Worldwide'}</span>}</span></p><h1>We play the<br />best</h1><p className="hero-intro">Catch the greatest hits, nonstop 24x7, live worldwide</p><div className="hero-actions"><button className="button button-primary" onClick={toggleAudio}>{audioLoading ? <span className="audio-spinner" aria-label="Loading" /> : playing ? <Pause size={17} fill="currentColor" /> : <Play size={17} fill="currentColor" />} {playing ? 'Pause radio' : 'Listen live'}</button><a className="text-link" href="#charts" onClick={(event) => navigateToSection(event, '#charts')}>See the charts <ArrowUpRight size={16} /></a></div></div><div className="hero-art"><div className="record-shell"><div className="record"><div className="record-label"><DiscLogo /></div></div></div><div className="hero-sticker">ON AIR<br /><span>24 / 7</span></div></div><div className="hero-foot"><span></span><span>Scroll to live room</span><span className="hero-line" /></div></section>
-      <section className="player-section" id="listen"><div className="section-intro"><p className="eyebrow">The live room</p><h2>Now playing</h2></div><div className="player-card" data-reveal="rise"><div className="player-art"><img draggable="false" src={currentTrack.cover || fallbackCover} alt="Current album artwork" onError={(e) => { e.currentTarget.src = fallbackCover; }} /><div className="art-disc"><Disc3 size={36} /></div></div><div className="player-info"><span className="live-label"><span className="live-dot" /> On air now</span><h3>{currentTrack.title}</h3><p>{currentTrack.artist}</p><div className="waveform">{Array.from({ length: 34 }, (_, i) => <span key={i} style={{ '--i': i }} />)}</div><div className="player-controls"><button className="play-button" onClick={toggleAudio}>{playing ? <Pause size={24} fill="currentColor" /> : <Play size={24} fill="currentColor" />}</button><div className="track-time"></div><Volume2 size={18} /><input aria-label="Volume" type="range" min="0" max="1" step=".01" value={volume} onChange={(e) => setVolume(Number(e.target.value))} /></div></div></div></section>
+      <section className="player-section" id="listen"><div className="section-intro"><p className="eyebrow">The live room</p><h2>Now playing</h2></div><div className="player-card" data-reveal="rise" data-reveal-once="true"><div className="player-art"><img draggable="false" src={currentTrack.cover || fallbackCover} alt="Current album artwork" onError={(e) => { e.currentTarget.src = fallbackCover; }} /><div className="art-disc"><Disc3 size={36} /></div></div><div className="player-info"><span className="live-label"><span className="live-dot" /> On air now</span><h3>{currentTrack.title}</h3><p>{currentTrack.artist}</p><div className="waveform">{Array.from({ length: 34 }, (_, i) => <span key={i} style={{ '--i': i }} />)}</div><div className="player-controls"><button className="play-button" onClick={toggleAudio}>{playing ? <Pause size={24} fill="currentColor" /> : <Play size={24} fill="currentColor" />}</button><div className="track-time"></div><Volume2 size={18} /><input aria-label="Volume" type="range" min="0" max="1" step=".01" value={volume} onChange={(e) => setVolume(Number(e.target.value))} /></div></div></div></section>
       <section className="chart-section" id="charts"><div className="chart-header"><div><p className="eyebrow">Global pop · trending now</p><h2>The chart, <span>right now</span></h2></div></div><div className="chart-grid">{chartTracks.map((track, index) => { const chartKey = `${track.rank}-${track.title}`; return <article className={`chart-card${revealedChartKeys.has(chartKey) ? ' is-visible' : ''}${previewTrack?.title === track.title ? ' is-previewing' : ''}`} data-reveal="rise" data-chart-key={chartKey} style={{ '--delay': `${index * 90}ms` }} key={chartKey}><div className="chart-rank">{track.rank}</div><button className="chart-cover" onClick={() => togglePreview(track)} aria-label={`${previewTrack?.title === track.title ? 'Pause' : 'Play'} ${track.title}`}><img draggable="false" src={track.cover || fallbackCover} alt={`${track.title} album art`} onError={(e) => { e.currentTarget.src = fallbackCover; }} /><span className="chart-play">{previewTrack?.title === track.title ? <Pause size={15} fill="currentColor" /> : <Play size={15} fill="currentColor" />}</span></button><div className="chart-meta"><h3>{track.title}</h3><p>{track.artist}</p></div></article>; })}</div></section>
       <section className="shows-section" id="shows"><div className="shows-copy"><p className="eyebrow">Broadcast schedule</p><h2>What's on<br /><span>Thaalam</span></h2><p>Shows curated by our experts</p><a className="button button-light" href="#shows" onClick={(event) => navigateToSection(event, '#shows')}>See the schedule <ArrowUpRight size={16} /></a></div><div className="show-list">{schedule.slice(0, 3).map((show, index) => { const Icon = show.state === 'NOW' ? Radio : show.state === 'LATER' ? FastForward : SkipForward; return <div className={`show-row${show.featured || show.state === 'NOW' ? ' featured is-now' : ''}`} data-reveal="side" style={{ '--delay': `${index * 120}ms` }} key={`${show.state || index}-${index}-${show.start}-${show.name}`}><span><small>{show.state || ['NOW', 'NEXT', 'LATER'][index]}</small><time>{show.start}</time></span><div><h3>{show.name}</h3></div><Icon size={20} /></div>; })}</div></section>
       <section className="trending-section" id="news"><div className="trending-copy"><p className="eyebrow">Pop music, right now</p><h2>What’s<br /><span>moving</span></h2><p>The latest stories, releases, and moments shaping pop culture beyond the playlist.</p></div><div className="news-list">{popNews.length ? popNews.map((story, index) => <a className="news-item" data-reveal="rise" href={story.link} target="_blank" rel="noreferrer" key={`${story.title}-${index}`}><span className="news-source">{story.author || story.source}</span><strong>{story.title}</strong><small className="news-date">{formatNewsDate(story.date)}</small><ArrowUpRight size={16} /></a>) : <div className="news-empty"><Disc3 size={24} /><span>Loading…</span></div>}</div></section>

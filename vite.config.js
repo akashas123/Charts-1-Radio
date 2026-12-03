@@ -20,19 +20,10 @@ export default defineConfig({
         changeOrigin: true,
         rewrite: (path) => `/search${path.replace('/api/itunes', '')}&entity=song&limit=1`,
       },
-      '/api/radio': {
-        target: 'https://radio.thaalam24x7.in',
-        changeOrigin: true,
-        rewrite: (path) => path.replace('/api/radio', '/api'),
-      },
       '/api/pop-news': {
         target: 'https://www.buzz-music.com',
         changeOrigin: true,
         rewrite: () => '/blog-feed.xml',
-      },
-      '/hls': {
-        target: 'https://radio.thaalam24x7.in',
-        changeOrigin: true,
       },
     },
   },
